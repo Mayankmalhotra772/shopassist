@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ShopAssist</title>
+<style>
+body{font:15px system-ui;margin:0;background:#f6f7f9;color:#111}
+main{max-width:980px;margin:24px auto;display:grid;grid-template-columns:1fr 360px;gap:16px;padding:0 12px}
+.card{background:#fff;border:1px solid #e3e5e8;border-radius:10px;padding:14px}
+#log{height:460px;overflow:auto}.me{text-align:right}.msg{margin:8px 0}.bubble{display:inline-block;padding:8px 12px;border-radius:10px;max-width:80%}
+.me .bubble{background:#2563eb;color:#fff}.bot .bubble{background:#eef0f3}
+#trace{height:520px;overflow:auto;font:12px ui-monospace,monospace}.step{border-bottom:1px solid #eee;padding:6px 0}
+input,select,button{font:inherit;padding:8px;border:1px solid #cfd3d8;border-radius:8px}button{background:#111;color:#fff;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}.act{color:#b45309}
+</style></head><body><main>
+<div class="card"><h3 style="margin-top:0">ShopAssist</h3>
+<select id="email"></select><div id="log"></div>
+<div class="row"><input id="msg" placeholder="e.g. My earbuds stopped working, I want a refund"><button onclick="send()">Send</button></div></div>
+<div class="card"><h4 style="margin-top:0">Agent trace</h4><div id="trace"></div></div>
+</main><script>
+let sid=null;
+fetch('/customers').then(r=>r.json()).then(es=>{email.innerHTML=es.map(e=>`<option>${e}</option>`).join('')});
+function add(cls,t){log.innerHTML+=`<div class="msg ${cls}"><span class="bubble">${t}</span></div>`;log.scrollTop=1e9}
+async function send(){const m=msg.value.trim();if(!m)return;msg.value='';add('me',m);
+ const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({session_id:sid,email:email.value,message:m})}).then(r=>r.json());
+ sid=r.session_id;email.disabled=true;
+ r.trace.forEach(s=>trace.innerHTML+=`<div class="step"><b>${s.tool}</b> ${JSON.stringify(s.args)}<br>${s.result}</div>`);
+ r.actions.forEach(a=>trace.innerHTML+=`<div class="step act">STORE: ${a.action} order ${a.order_id} ${a.detail}</div>`);
+ add('bot',r.reply);trace.scrollTop=1e9}
+msg.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+</script></body></html>

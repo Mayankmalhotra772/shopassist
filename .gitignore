@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+
+# Model weights, adapters, checkpoints
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+out/
+checkpoints/
+*-merged/
+adapters/
+adapter_model*
+
+# Regenerable / large data
+*.db
+data/sft*.jsonl
+runs/*train*.jsonl
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
